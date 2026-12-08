@@ -182,6 +182,30 @@ function App() {
     setBusy(false);
   }
 
+  async function sendPasswordReset() {
+    if (!client) return;
+    const recoveryEmail = email.trim();
+    if (!recoveryEmail) {
+      setError('Enter your email address above, then request a password reset.');
+      return;
+    }
+
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const { error: resetError } = await client.auth.resetPasswordForEmail(recoveryEmail, {
+        redirectTo: `${window.location.origin}/`,
+      });
+      if (resetError) setError(resetError.message);
+      else setNotice('If an account exists for that email, a password reset email has been sent.');
+    } catch (resetError) {
+      setError(message(resetError));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function signInWithGoogle() {
     if (!client) return;
     setBusy(true);
@@ -298,6 +322,7 @@ function App() {
             <label>Email<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
             <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPasswordValue(e.target.value)} /></label>
             <button disabled={busy}>Sign in</button>
+            <button type="button" className="secondary" disabled={busy} onClick={() => void sendPasswordReset()}>Forgot password?</button>
           </form>
           {googleSignInEnabled && <div className="google-sign-in">
             <p>Already approved for staff access?</p>

@@ -56,15 +56,20 @@ export function StaffManagement({ client, userId }: { client: SupabaseClient; us
     setBusy(true);
     setError(null);
     setNotice(null);
+    const approvedEmail = email.trim().toLowerCase();
+    let approvalSaved = false;
     try {
-      const { error: approveError } = await client.rpc('approve_google_staff', { staff_email: email.trim(), staff_role: role });
+      const { error: approveError } = await client.rpc('approve_google_staff', { staff_email: approvedEmail, staff_role: role });
       if (approveError) throw approveError;
+      approvalSaved = true;
       setEmail('');
       setRole('editor');
-      setNotice('Approved. Share the admin website link with the staff member; no email was sent.');
       await loadStaff();
+      setNotice(`Approved ${approvedEmail}. Share the admin site link with the staff member.`);
     } catch (approveError) {
-      setError(`Could not approve staff: ${errorMessage(approveError)}`);
+      setError(approvalSaved
+        ? `Staff access was approved, but the staff list could not be refreshed: ${errorMessage(approveError)}`
+        : `Could not approve staff: ${errorMessage(approveError)}`);
     } finally {
       setBusy(false);
     }
@@ -112,7 +117,13 @@ export function StaffManagement({ client, userId }: { client: SupabaseClient; us
   return (
     <section>
       <h2>Staff management</h2>
-      <p>Approve a Google account, then share this website link with the staff member. No email is sent. Revoking access stops editing but keeps the account.</p>
+      <h3>How approval works</h3>
+      <ol>
+        <li>Enter the staff member's exact Google email and choose a role. Approval adds the email to the access list; it does not create a login.</li>
+        <li>Share this admin site's link directly. The staff member must sign in with that Google account; if Google is in Testing mode, add them to its test-user list too.</li>
+        <li>Supabase checks the verified Google email and grants the selected role. Editors can add and edit shows; admins can also delete shows and manage staff.</li>
+      </ol>
+      <p>No email is sent. For an address already listed below, use its existing row instead of approving it again. Revoking access disables staff permissions but keeps the login.</p>
       {error && <p className="alert" role="alert">{error}</p>}
       {notice && <p className="notice" role="status">{notice}</p>}
       <form className="grid" onSubmit={(event) => void approve(event)}>

@@ -16,7 +16,7 @@ Staff log in to a web admin page, edit content, and the app shows it right away.
 
 The schedule-only foundation is implemented in this repository: a Supabase migration with seeded shows and role-based RLS, an app reader with offline fallback, and a separate staff admin website. See [CMS setup](CMS-SETUP.md) for deployment, security checks, and hand-off. **It is not deployed or connected until a station-owned Supabase project and hosting are configured.** Listeners receive changes on opening the Explore tab and approximately once a minute while it remains focused.
 
-Google sign-in and administrator-approved staff access are controlled by disabled-by-default feature flags. The KbpsLive backend migration, Google provider and signup hook were configured, with real-account tests and remaining limitations documented in [CMS setup](CMS-SETUP.md). Verify the live feature flags and signup settings before onboarding staff. No invitation emails or paid domain are required for this approach. News, interviews, announcements, media uploads, and draft/publish workflows are not implemented yet. News and interview links remain unchanged. Schedule editors can make shows visible immediately; the draft/publish approval flow below is a later phase.
+Google sign-in and administrator-approved staff access are controlled by feature flags. The KbpsLive backend, Google provider, signup hook, and real-account tests are documented in [CMS setup](CMS-SETUP.md). The hosted admin currently displays Google sign-in, while its staff-management flag still needs verification. Approval emails have been disabled and removed from the local admin flow; administrators share the site link directly. Firebase Cloud Messaging (FCM) is planned for future push notifications when news or show/live-schedule content is updated; it is not implemented. Supabase remains the app's auth and data backend. News, interviews, announcements, media uploads, and draft/publish workflows are not implemented yet. News and interview links remain unchanged. Schedule editors can make shows visible immediately; the draft/publish approval flow below is a later phase.
 
 ## Recommended approach: Supabase (hosted, free tier)
 
@@ -33,14 +33,14 @@ Chosen because it gives a database, login, roles, file storage, and an auto-gene
 | Admin site | Vite + React + TypeScript (or Next.js), using Supabase Auth | Same language as the app; simple forms for non-technical staff |
 | Admin hosting | Vercel or Netlify (free tier) | Auto-deploys from git; HTTPS included |
 | Media (images, interview audio) | Supabase Storage | Same login and access rules as the rest of the data |
-| Push notifications (later) | `expo-notifications` + Supabase Edge Function | Fits the Expo setup |
+| Push notifications (later) | Firebase Cloud Messaging (FCM), received by the Expo app and triggered server-side | Notify listeners about news and show/live-schedule updates |
 | Rich text | Markdown (e.g. `react-markdown`) | Safer than raw HTML, easy for editors |
 
 **Plan in one line:** build in small shippable steps, starting with the schedule only (backend, app reads it, simple admin page), then add news, interviews, and announcements, then roles, drafts, and hand-off.
 
 **Why not the others:**
 - **Sanity:** great ready-made editor, but custom roles and drafts are limited on the free tier and the content lives outside your control.
-- **Firebase:** workable, but its non-relational data and pricing are harder to reason about for a handoff.
+- **Firebase as the primary backend:** workable, but its non-relational data and pricing are harder to reason about for a handoff. This project will use FCM for notifications while keeping Supabase for auth and app data.
 - **Directus / self-hosted:** needs a server someone has to keep updated, which is a bad fit once you graduate the project to a school.
 
 **Fallback:** if you want something working in a weekend with no admin site, use Sanity and skip Phase 3.
@@ -94,7 +94,7 @@ Pick one:
 
 ## Phase 4: Nice-to-haves
 
-- Push notifications (`expo-notifications`) when news or an interview is published or when a live event starts.
+- Firebase Cloud Messaging (FCM) push notifications when news is published or show/live-schedule content is updated. Device-token registration, permission UX, and server-side triggers still need implementation.
 - Special events and one-off schedule overrides (date-specific).
 - DJ/staff profiles, sponsor/underwriter spots.
 - Basic analytics (listeners, popular content).
