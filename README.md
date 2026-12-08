@@ -13,6 +13,7 @@ I started KbpsLive as a personal senior project for my high school computer scie
 - Browse recently played songs and save favorites on the device.
 - Explore the station schedule, news, interviews, and song request information.
 - Choose an audio output with AirPlay on iOS and control playback through system media controls.
+- Opt in to station update notifications on supported iOS and Android builds.
 
 ## How it works
 
@@ -42,6 +43,10 @@ flowchart TD
 ```
 
 The app is built with React Native, Expo, TypeScript, and Expo Router. The player uses Expo Audio, while the now-playing service supplies song information separately from the audio stream. When configured, the iOS and Android apps fetch the visible schedule when Explore opens and refresh it while that screen remains open. A cached or bundled schedule provides a fallback. Updated app builds and end-to-end testing are needed before listeners can use the remote schedule. On iOS, the operating system controls how Now Playing appears on the Lock Screen and Dynamic Island.
+
+### Push notifications
+
+The native iOS and Android apps request notification permission on first launch. If permission is granted, the app registers the device for station updates; users can change their choice later in Settings. A fresh native build is required, and Expo Go and the web app do not support this push setup. See the [push setup and testing guide](docs/CMS-SETUP.md#4-configure-and-verify-push-notifications) for Firebase, Supabase, APNs, and rollout details.
 
 ### Staff onboarding
 

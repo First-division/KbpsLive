@@ -1,4 +1,4 @@
-import { StyleSheet, ScrollView, Pressable, Linking, Platform } from 'react-native';
+import { StyleSheet, ScrollView, Pressable, Linking, Platform, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
@@ -9,6 +9,7 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { useThemeMode } from '@/components/theme-mode';
 import Colors from '@/constants/Colors';
 import { Station } from '@/constants/Station';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
 
 interface LinkRowProps {
   icon: keyof typeof Ionicons.glyphMap;
@@ -39,6 +40,7 @@ export default function SettingsScreen() {
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme];
   const { preference, setPreference } = useThemeMode();
+  const notifications = usePushNotifications();
   const appVersion = Constants.expoConfig?.version ?? '1.0.0';
 
   const appearanceOptions: Array<{ value: 'system' | 'light' | 'dark'; label: string }> = [
@@ -111,6 +113,32 @@ export default function SettingsScreen() {
               </Pressable>
             );
           })}
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Notifications</Text>
+        <View style={[styles.notificationCard, { backgroundColor: theme.card, borderColor: theme.tabIconDefault }]}>
+          <View style={styles.notificationRow}>
+            <View style={styles.notificationCopy}>
+              <Text style={styles.notificationTitle}>Schedule updates</Text>
+              <Text style={styles.notificationDescription}>
+                Get notified when a show is added, changed, hidden, or removed.
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel="Schedule update notifications"
+              value={notifications.enabled}
+              disabled={notifications.busy || !notifications.available}
+              onValueChange={() => { void notifications.toggle(); }}
+              trackColor={{ false: theme.tabIconDefault, true: theme.tint }}
+              thumbColor={theme.background}
+            />
+          </View>
+          {!notifications.available && (
+            <Text style={styles.notificationDescription}>Notifications are available in the iOS and Android apps.</Text>
+          )}
+          {notifications.error && <Text style={styles.notificationError}>{notifications.error}</Text>}
         </View>
       </View>
 
@@ -258,6 +286,35 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     letterSpacing: 0.2,
+  },
+  notificationCard: {
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 16,
+  },
+  notificationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  notificationCopy: {
+    flex: 1,
+    gap: 4,
+  },
+  notificationTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  notificationDescription: {
+    fontSize: 14,
+    lineHeight: 20,
+    opacity: 0.7,
+  },
+  notificationError: {
+    marginTop: 10,
+    color: '#D93025',
+    fontSize: 13,
+    lineHeight: 18,
   },
   row: {
     flexDirection: 'row',

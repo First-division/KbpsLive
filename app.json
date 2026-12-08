@@ -11,9 +11,15 @@
       "buildNumber": "58",
       "supportsTablet": true,
       "bundleIdentifier": "com.firstdivisioncaptain.KbpsLive",
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "entitlements": {
+        "aps-environment": "production"
+      },
       "infoPlist": {
         "UIBackgroundModes": [
-          "audio"
+          "audio",
+          "fetch",
+          "remote-notification"
         ],
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -25,11 +31,13 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.firstdivisioncaptain.KbpsLive",
+      "googleServicesFile": "./google-services.json",
       "permissions": [
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
-        "android.permission.WAKE_LOCK"
+        "android.permission.WAKE_LOCK",
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "versionCode": 3
     },
@@ -48,7 +56,8 @@
         {
           "ios": {
             "deploymentTarget": "16.4",
-            "buildReactNativeFromSource": true
+            "buildReactNativeFromSource": true,
+            "useFrameworks": "dynamic"
           }
         }
       ],
@@ -66,7 +75,10 @@
           }
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      "@react-native-firebase/app",
+      "@react-native-firebase/messaging",
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true

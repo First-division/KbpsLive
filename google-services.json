@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "972751825298",
+    "project_id": "kbps-live-notifications",
+    "storage_bucket": "kbps-live-notifications.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:972751825298:android:f635cfaa9461acb034394b",
+        "android_client_info": {
+          "package_name": "com.firstdivisioncaptain.KbpsLive"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB6TR_qtRcP8Kbdr812N9X-GMg5HjHO8l8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
